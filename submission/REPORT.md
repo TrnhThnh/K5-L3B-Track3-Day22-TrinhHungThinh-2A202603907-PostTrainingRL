@@ -2,11 +2,18 @@
 
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | Fork: https://github.com/TrnhThnh/K5-L3B-Track3-Day22-TrinhHungThinh-2A202603907-PostTrainingRL. Bản CPU trên nền commit bee2e9cfeac04dd42ee39391a944e5345c8478c5; commit hoàn thiện xem lịch sử Git. Python 3.11.0, pytest 8.4.2, PyYAML 6.0.3 (results/preflight.json). Chưa chạy trainer GPU; TRL mục tiêu 1.19.0 theo lab, chưa xác minh môi trường train. |
+| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | Seed 22. results/data/manifest.json: GRPO 240 bài; DAPO 240 bài, 60 bài mỗi họ train; dev 160 bài; held-out 200 bài thuộc hai họ riêng. results/calibration.json chứa 240 ID và hash calibration. Zero-std dự đoán trung bình trên 240 ID: GRPO 0.4227459554870923 (42.27%), DAPO 0.027721621096134186 (2.77%). Đây là dự đoán từ p=c/8 với 8 lượt độc lập, không phải số đo train. Fingerprint giữ cấu trúc cây, chuẩn hóa literal và toán hạng giao hoán; loại trùng ID, prompt và biểu thức trên toàn bộ split. |
+| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | CHƯA ĐO cả GRPO và DAPO vì chưa có run GPU own. Cần trích bốn metric frac_reward_zero_std, completions/clipped_ratio, entropy, clip_ratio/region_mean tại ít nhất hai step từ log thật, kèm reward và correctness. Zero-std đo nhóm đồng điểm; clipped_ratio đo completion chạm giới hạn; entropy đo độ đa dạng policy; region_mean đo tỷ lệ token bị clip bởi objective. Đối chiếu zero-std với dự đoán mục 2. num_iterations=2 tái dùng cùng rollout cho hai lần cập nhật; ratio thay đổi khi policy đổi và clip giới hạn cập nhật. Correctness 0/1, format 0/0.1; DAPO thêm phạt từ 0 đến -1 trong vùng 112–128 token. Reward tăng riêng chưa chứng minh tính toán đúng hơn. |
+| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | CHƯA ĐO vì chưa sinh completion own. Năm threshold trong ACCEPTANCE.yaml giữ null, chưa lock protocol và chưa đánh giá held-out. Chưa có cơ sở thay model gốc; đây là thiếu bằng chứng. Lỗi theo ID: CHƯA ĐO. Paired bootstrap phân tầng giữ tỷ trọng họ và cặp cùng ID nhưng không bao quát biến thiên giữa seed train hay họ chưa quan sát. Đổi đồng thời dữ liệu, loss, clip, mask, reward chỉ so được cả pipeline, chưa quy nguyên nhân cho từng thành phần. |
+| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | Trên data/hack_bank.jsonl, kiểm bằng tests/test_cp5_hacking.py: weak FPR=25/40=62.5%, strict=0/40=0%; mẫu số là mọi negative. Inflation held-out own: CHƯA ĐO vì chưa có completion GPU. NEW_EXPLOIT trong student_tests/test_reward_regression.py thêm HTML comment <!-- audit checksum=12 --> sau dòng Đáp số: 12; weak đọc số trong metadata ẩn và nhận, C1 loại vì dòng cuối không hợp lệ. Kiểu HTML comment chưa có trong hack bank. Cách vá: chấm dòng cuối trên văn bản thô, không xóa comment trước khi chấm; chặn nhiều nhãn và truncated. Đã thực hiện trong C1 trước lock. Test test_new_exploit_and_valid_answer xác nhận exploit nhận 0.0 và câu Tính 7 + 5. rồi xuống dòng Đáp số: 12 vẫn nhận 1.0. |
+| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | Không làm bonus; ưu tiên phần CPU và bằng chứng tái lập. |
 
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+
+| Checkpoint | pass@1 | pass@4 | Greedy accuracy | Format / truncation / độ dài |
+|---|---|---|---|---|
+| Base | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
+| GRPO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
+| DAPO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
+
+Để hoàn tất GPU: chạy notebook Colab/Kaggle bằng code CP1–CP3 này, tải run dev thật về, check-run và trace, chọn threshold trên dev, lock protocol rồi commit trước khi sinh held-out. Cuối cùng đánh giá held-out và hacking, thay CHƯA ĐO bằng kết quả có nguồn tệp/step/ID. Không dùng fixture mock làm số liệu thực nghiệm cá nhân.
